@@ -1,25 +1,30 @@
 name: S3 Compliance Pipeline
 
+# This creates the manual "Play" button in GitHub Actions
 on: 
   workflow_dispatch: 
 
 jobs:
   run-compliance-check:
-    runs-on: windows-latest 
+    runs-on: windows-latest # Tells GitHub to use a Windows machine
 
     steps:
+      # 1. Download your script into the pipeline machine
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # NEW STEP: Install the AWS Modules
+      # 2. Force install the AWS modules and overwrite any pre-existing conflicts
       - name: Install AWS PowerShell Modules
         shell: pwsh
         run: |
-          Install-Module -Name AWS.Tools.S3 -Force
-          Install-Module -Name AWS.Tools.CloudWatch -Force
+          Install-Module -Name AWS.Tools.S3 -Force -AllowClobber
+          Install-Module -Name AWS.Tools.CloudWatch -Force -AllowClobber
 
+      # 3. Run the PowerShell script
       - name: Run S3 Compliance Script
         shell: pwsh
         run: |
           Write-Host "Starting the pipeline execution..." -ForegroundColor Cyan
+          
+          # We run the script without passwords just to test the pipeline flow
           .\Get-S3Compliance.ps1
